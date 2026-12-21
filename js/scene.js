@@ -387,7 +387,7 @@ export class Scene {
       cx.fillText(pk.animal.name.slice(-2), 0, 0);
     }
     cx.restore();
-    if (this.art.frame) { const f = r * 0.92 / 0.375; cx.drawImage(this.art.frame, -f / 2, -f / 2, f, f); }
+    if (this.art.frame) { const f = r * 0.92 / 0.4; cx.drawImage(this.art.frame, -f / 2, -f / 2, f, f); }
     cx.restore();
     pk.labelY = y - r * 1.08; pk.up = up;
   }
@@ -522,7 +522,7 @@ export class Scene {
       cx.save(); cx.beginPath(); cx.arc(0, 0, r * 0.94, 0, TAU); cx.clip();
       if (img && img.naturalWidth) { const m = Math.min(img.naturalWidth, img.naturalHeight); cx.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, -r, -r, r * 2, r * 2); }
       cx.restore();
-      if (this.art.frame) { const f = r * 0.94 / 0.375; cx.drawImage(this.art.frame, -f / 2, -f / 2, f, f); }
+      if (this.art.frame) { const f = r * 0.94 / 0.4; cx.drawImage(this.art.frame, -f / 2, -f / 2, f, f); }
       cx.font = `900 ${r * 0.34}px Pretendard, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
       cx.lineWidth = r * 0.1; cx.lineJoin = 'round'; cx.strokeStyle = '#ffffff'; cx.fillStyle = '#3a2a1a';
       cx.strokeText(animal.name, 0, r * 1.38); cx.fillText(animal.name, 0, r * 1.38);

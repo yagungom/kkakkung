@@ -15,3 +15,7 @@
 - `js/camera.js` 몸 인식(MediaPipe Pose lite, 기기 안에서만) → 까꿍·흔들기·뻗기 판정 (`RULES` 숫자로 조절)
 - `js/voice.js` 목소리: `assets/voice/<id>.mp3`(MeloTTS 한국어) 있으면 그것, 없으면 기기 음성
 - 그림은 Codex 담당: `docs/CODEX.md`
+
+## 배포
+
+Vercel 프로젝트 yagom/kkakkung (main에 올리면 자동 배포). 포털에서는 movejam.app/play/kkakkung/ 로 열림.

@@ -61,6 +61,8 @@ export function voiceLines() {
     ['start-cam', '얼굴을 손으로 가렸다가, 짠! 하고 열어 봐!'],
     ['start-touch', '덤불을 톡 눌러 봐!'],
     ['bye', '또 놀자! 안녕!'],
+    ['all', '친구들이 모두 모였어! 짝짝짝!'],
+    ['again', '또 숨어 볼까?'],
   ];
   for (const a of ANIMALS) {
     lines.push([`${a.id}-name`, `까꿍! 나는 ${a.name}${batchim(a.name) ? '이야' : '야'}!`]);

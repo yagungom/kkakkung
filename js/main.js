@@ -1,5 +1,5 @@
 // 까꿍! 숲속 친구 — 0~4세 까꿍 놀이. 점수·규칙 없음, 무엇을 해도 화면이 반응
-import { Scene } from './scene.js';
+import { Scene, SEASONS } from './scene.js';
 import { PoseCam } from './camera.js';
 import { ANIMALS, commonsUrl } from './animals.js';
 import * as audio from './audio.js';
@@ -11,7 +11,9 @@ const canvas = $('#scene');
 const scene = new Scene(canvas);
 const prefs = {
   easy: localStorage.getItem('kk.easy') !== '0',
+  season: localStorage.getItem('kk.season') || 'auto',
 };
+scene.setSeason(prefs.season);
 
 // 사진 미리 불러오기
 const imgs = new Map();
@@ -26,6 +28,17 @@ function nextAnimal() {
     if (deck[0].id === lastId) deck.push(deck.shift());
   }
   const a = deck.shift(); lastId = a.id; return a;
+}
+
+// 한 바퀴(9마리) 다 찾으면 '모두 모였다!' 장면
+let found = [];
+function celebrate() {
+  const list = found.map((a) => ({ animal: a, img: imgs.get(a.id) }));
+  found = [];
+  audio.sfx.leaves();
+  scene.startParty(list, () => { lastPeekAt = performance.now(); say('again', '또 숨어 볼까?'); });
+  say('all', '친구들이 모두 모였어! 짝짝짝!');
+  list.forEach((_, i) => setTimeout(() => audio.sfx.pop(), 500 + i * 450));
 }
 
 let mode = 'title';      // title | cam | touch
@@ -54,6 +67,8 @@ async function peek(bush) {
   else await say(`${a.id}-cry`, a.cry + '!');
   if (bush.peek !== pk) return;
   pk.stay = performance.now() - pk.t0 + 1400;      // 다 듣고 조금 있다가 쏙 들어감
+  if (!found.some((f) => f.id === a.id)) found.push(a);
+  if (found.length >= ANIMALS.length) pk.onDone = () => celebrate();
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function hasBatchim(w) { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 !== 0; }
@@ -165,6 +180,9 @@ $('#btn-settings-close').addEventListener('click', () => setScreen('title'));
 const easyBox = $('#opt-easy');
 easyBox.checked = prefs.easy;
 easyBox.addEventListener('change', () => { prefs.easy = easyBox.checked; localStorage.setItem('kk.easy', prefs.easy ? '1' : '0'); });
+const seasonSel = $('#opt-season');
+seasonSel.value = SEASONS.includes(prefs.season) ? prefs.season : 'auto';
+seasonSel.addEventListener('change', () => { prefs.season = seasonSel.value; localStorage.setItem('kk.season', prefs.season); scene.setSeason(prefs.season); });
 const vol = $('#opt-vol');
 vol.value = String(Math.round(audio.getVolume() * 100));
 vol.addEventListener('input', () => { audio.unlock(); audio.setVolume(Number(vol.value) / 100); });
@@ -202,3 +220,4 @@ function toast(t) {
 // 폰이면 손가락 모드를 먼저 권함 (버튼 순서만 바꿈)
 if (matchMedia('(pointer: coarse)').matches && innerWidth < 900) document.body.classList.add('phone');
 setScreen('title');
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { kkScene: scene, kkParty: () => { found = ANIMALS.slice(); celebrate(); } });

@@ -54,6 +54,15 @@
     <div class="panel">
       <h2>설정</h2>
       <label class="row"><input type="checkbox" id="opt-easy"> <span><b>쉬운 까꿍</b><br><small>얼굴 가리기가 어려우면 손을 머리 위로 올렸다 내리기만 해도 까꿍!</small></span></label>
+      <label class="row col"><span><b>계절</b> <small>숲 그림이 바뀌어요</small></span>
+        <select id="opt-season">
+          <option value="auto">지금 계절대로</option>
+          <option value="spring">봄 (꽃잎)</option>
+          <option value="summer">여름 (초록 잎)</option>
+          <option value="autumn">가을 (단풍)</option>
+          <option value="winter">겨울 (눈)</option>
+        </select>
+      </label>
       <label class="row col"><span><b>소리 크기</b></span><input type="range" id="opt-vol" min="0" max="100" step="5"></label>
       <p class="note">카메라 영상은 이 기기 안에서만 쓰이고 어디에도 저장·전송되지 않아요.</p>
       <button type="button" class="btn" id="btn-settings-close">닫기</button>

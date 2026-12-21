@@ -66,6 +66,7 @@ body.with-cam #cam-wrap { display: block; }
 .row.col { flex-direction: column; align-items: stretch; }
 .row input[type=checkbox] { width: 3.4vmin; height: 3.4vmin; min-width: 24px; min-height: 24px; accent-color: #ff8a3d; }
 .row input[type=range] { width: 100%; accent-color: #ff8a3d; }
+.row select { width: 100%; font: inherit; font-weight: 700; padding: 10px 12px; border: 3px solid #8a5a35; border-radius: 14px; background: #fffaf0; color: #3a2a1a; }
 .row small, .note { color: #7a5a3a; font-weight: 600; }
 .note { font-size: max(13px, 1.8vmin); }
 #credit-list { list-style: none; padding: 0; margin: 2vmin 0; text-align: left; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.6vmin; font-size: max(13px, 1.7vmin); }

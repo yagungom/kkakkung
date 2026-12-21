@@ -1,6 +1,8 @@
-# Codex 작업 지시 — 까꿍! 숲속 친구 그림 5장
+# GPT(Codex) 작업 지시 — 까꿍! 숲속 친구 그림 5장
 
-VS Code의 Codex에게 "docs/CODEX.md 대로 해 줘"라고 하면 됩니다.
+ChatGPT의 Codex(GitHub 연결, 웹이든 VS Code든)에게 아래 한 줄을 주면 됩니다.
+
+> yagungom/kkakkung 저장소의 docs/CODEX.md 를 읽고 그대로 해 줘. 그림 5장을 그려서 저장소에 넣어 줘.
 
 ## 할 일
 
@@ -23,6 +25,7 @@ VS Code의 Codex에게 "docs/CODEX.md 대로 해 줘"라고 하면 됩니다.
 5. 확인이 끝난 그림은 **PNG로** 적힌 경로·이름 그대로 저장하고, 한 장마다 바로 커밋·push
    - 커밋 메시지: `그림: assets/art/forest-bg.png` 처럼 파일 경로
    - `git push origin main`
+   - main 에 바로 push 할 수 없는 환경(ChatGPT 웹의 Codex 등)이면 그림 5장을 한 PR 로 올려도 된다. 제목은 `그림 5장 추가`. 머지는 Claude가 확인 뒤에 한다
 6. 다 끝나면 만든 파일 목록과 다시 그린 횟수를 알려 준다.
 
 ## 하지 말 것
@@ -31,4 +34,5 @@ VS Code의 Codex에게 "docs/CODEX.md 대로 해 줘"라고 하면 됩니다.
 - 그림을 webp로 바꾸거나 자르거나 줄이지 않는다 (나중에 Claude가 정리)
 - 아기 동물을 그리지 않는다 (진짜 사진을 씀)
 - ChatGPT 웹 채팅창을 자동으로 조작하지 않는다 (OpenAI 약관 위반)
-- 강제 푸시 금지, `main` 이 아닌 브랜치에 올리지 않음
+- 강제 푸시 금지. 브랜치는 main 이 기본, 안 되면 위처럼 PR 하나로
+- 이미지 생성이 안 되는 환경이면 억지로 코드로 그리지 말고, 안 된다고 알려 준다

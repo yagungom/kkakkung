@@ -1,0 +1,77 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd8ff; }
+body {
+  font-family: Pretendard, system-ui, sans-serif; font-weight: 700; color: #3a2a1a;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vmin; pointer-events: none; }
+.screen > * { pointer-events: auto; }
+.screen[hidden] { display: none; }
+
+/* 버튼: 크림색 판 + 나무색 테두리, 누르면 쑥 */
+.btn {
+  font: inherit; font-weight: 800; color: #3a2a1a; cursor: pointer;
+  background: #fff7e6; border: 0.45vmin solid #8a5a35; border-radius: 999px;
+  box-shadow: 0 0.8vmin 0 #8a5a35; padding: 1.4vmin 3.4vmin; font-size: max(16px, 2.6vmin);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active { transform: translateY(0.6vmin); box-shadow: 0 0.2vmin 0 #8a5a35; }
+.btn:focus-visible { outline: 0.6vmin solid #ffd54a; outline-offset: 0.4vmin; }
+.btn-sm { font-size: max(15px, 2.1vmin); padding: 1vmin 2.2vmin; }
+
+.corner { position: absolute; top: max(12px, 2vmin); right: max(12px, 2vmin); display: flex; gap: 1.4vmin; }
+
+/* 제목: 통통 튀는 글자 */
+.title-box { text-align: center; margin-top: -14vh; }
+.title { margin: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.kk { display: flex; gap: 0.4vmin; font-weight: 900; font-size: min(22vmin, 18vw); letter-spacing: -0.02em; }
+.kk span { display: inline-block; color: #ff8a3d; -webkit-text-stroke: 1.3vmin #fff; paint-order: stroke fill; text-shadow: 0 1.4vmin 0 #8a5a35; animation: hop 1.8s ease-in-out infinite; }
+.kk span:nth-child(2) { color: #ffc531; animation-delay: 0.15s; }
+.kk span:nth-child(3) { color: #5cbf6a; animation-delay: 0.3s; }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-3vmin) rotate(-4deg); } 45% { transform: translateY(0) scale(1.06, 0.94); } }
+.sub { font-weight: 900; font-size: min(8vmin, 9vw); color: #2f6d36; -webkit-text-stroke: 0.9vmin #fff; paint-order: stroke fill; margin-top: 1vmin; }
+.tagline { margin: 2vmin 0 0; font-size: max(17px, 3vmin); color: #2f4d2f; background: #fff7e6; border-radius: 999px; padding: 0.8vmin 2.6vmin; border: 0.35vmin solid #8a5a35; }
+.tagline b, .tagline strong { color: #e0602a; }
+
+.choices { display: flex; gap: 3vmin; flex-wrap: wrap; justify-content: center; }
+.btn-big { display: flex; flex-direction: column; align-items: center; gap: 0.6vmin; font-size: max(20px, 3.6vmin); padding: 2vmin 4.5vmin 2.2vmin; border-radius: 4vmin; min-width: min(40vw, 38vmin); }
+.btn-big small { font-size: max(13px, 1.9vmin); font-weight: 700; color: #7a5a3a; }
+body.phone .choices { flex-direction: column-reverse; }
+/* 버튼 그림 (CSS로 그린 아이콘) */
+.ic { width: max(36px, 6vmin); height: max(36px, 6vmin); border-radius: 50%; background: #ffd54a; position: relative; margin-bottom: 0.4vmin; }
+.ic-cam::before { content: ''; position: absolute; left: 22%; top: 32%; width: 56%; height: 40%; background: #3a2a1a; border-radius: 18%; }
+.ic-cam::after { content: ''; position: absolute; left: 39%; top: 41%; width: 22%; height: 22%; background: #ffd54a; border-radius: 50%; box-shadow: 0 0 0 0.35vmin #3a2a1a; }
+.ic-hand { background: #9fe08a; }
+.ic-hand::before { content: ''; position: absolute; left: 42%; top: 18%; width: 18%; height: 46%; background: #3a2a1a; border-radius: 999px; }
+.ic-hand::after { content: ''; position: absolute; left: 28%; top: 50%; width: 46%; height: 32%; background: #3a2a1a; border-radius: 40% 40% 50% 50%; }
+
+.link { font: inherit; background: none; border: 0; color: #2f4d2f; text-decoration: underline; font-size: max(14px, 1.8vmin); cursor: pointer; position: absolute; bottom: max(14px, 2.4vmin); }
+
+/* 노는 화면 */
+#scr-play { justify-content: flex-start; align-items: stretch; pointer-events: none; }
+.back { position: absolute; top: max(12px, 2vmin); left: max(12px, 2vmin); opacity: 0.85; }
+#cam-wrap { display: none; position: absolute; right: max(12px, 2vmin); top: max(12px, 2vmin); width: min(22vw, 30vmin); aspect-ratio: 16 / 9; border-radius: 2vmin; overflow: hidden; border: 0.6vmin solid #fff7e6; box-shadow: 0 0.6vmin 0 #8a5a35; background: #2f4d2f; pointer-events: none; }
+#cam-wrap.seen { border-color: #ffd54a; }
+body.with-cam #cam-wrap { display: block; }
+#cam { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+#cam-status { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); margin: 0; font-size: max(18px, 3vmin); background: #fff7e6; border: 0.4vmin solid #8a5a35; border-radius: 999px; padding: 1vmin 3vmin; pointer-events: none; }
+#cam-status:empty { display: none; }
+
+/* 설정·출처 판 (불투명 크림색) */
+.panel { background: #fff7e6; border: 0.6vmin solid #8a5a35; border-radius: 3vmin; box-shadow: 0 1vmin 0 #8a5a35; padding: 3vmin 4vmin; width: min(92vw, 640px); max-height: 86vh; overflow: auto; text-align: center; }
+.panel h2 { margin: 0 0 2vmin; font-weight: 900; font-size: max(22px, 3.6vmin); }
+.row { display: flex; align-items: center; gap: 2vmin; text-align: left; margin: 2vmin 0; font-size: max(16px, 2.2vmin); }
+.row.col { flex-direction: column; align-items: stretch; }
+.row input[type=checkbox] { width: 3.4vmin; height: 3.4vmin; min-width: 24px; min-height: 24px; accent-color: #ff8a3d; }
+.row input[type=range] { width: 100%; accent-color: #ff8a3d; }
+.row small, .note { color: #7a5a3a; font-weight: 600; }
+.note { font-size: max(13px, 1.8vmin); }
+#credit-list { list-style: none; padding: 0; margin: 2vmin 0; text-align: left; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.6vmin; font-size: max(13px, 1.7vmin); }
+#credit-list li { background: #fff; border-radius: 1.6vmin; padding: 1.2vmin 1.6vmin; border: 2px solid #ead7b8; }
+#credit-list a { color: #2f6d36; }
+
+#toast { position: fixed; bottom: 6vh; left: 50%; transform: translateX(-50%); background: #3a2a1a; color: #fff; padding: 1.4vmin 3vmin; border-radius: 2vmin; font-size: max(15px, 2.2vmin); max-width: 90vw; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) { .kk span { animation: none; } }

@@ -21,7 +21,9 @@ function loadArt() {
   for (const [name, clean] of Object.entries(ART)) {
     const im = new Image();
     im.onload = () => { art[name] = clean ? whiteToAlpha(im) : im; };
-    im.src = `assets/art/${name}.png`;
+    // GPT가 올린 PNG를 Claude가 webp로 줄여 둠. 아직 webp가 없으면 PNG 원본
+    im.onerror = () => { if (im.src.endsWith('.webp')) im.src = `assets/art/${name}.png`; };
+    im.src = `assets/art/${name}.webp`;
   }
   return art;
 }
@@ -317,13 +319,13 @@ export class Scene {
     const wob = Math.sin(now * 0.04) * sh * s * 0.06;
     const sq = 1 + Math.sin(now * 0.03) * sh * 0.04;
     cx.save(); cx.translate(p.x + wob, p.y); cx.scale(1 / sq, sq);
-    // 그림자
-    cx.fillStyle = 'rgba(40, 90, 40, 0.25)'; cx.beginPath(); cx.ellipse(0, s * 0.15, s * 1.25, s * 0.18, 0, 0, TAU); cx.fill();
     const sheet = b.spot && this.art[b.spot[0]];
+    // 그림자
+    cx.fillStyle = 'rgba(40, 90, 40, 0.25)'; cx.beginPath(); cx.ellipse(0, s * (sheet ? 0.17 : 0.15), s * (sheet ? 1.15 : 1.25), s * 0.14, 0, 0, TAU); cx.fill();
     if (sheet) {
       const [sx, sy, sw, sh] = cell(sheet, b.spot[1]);
       const w = s * 2.7, h = w * (sh / sw);
-      cx.drawImage(sheet, sx, sy, sw, sh, -w / 2, s * 0.2 - h * 0.95, w, h);
+      cx.drawImage(sheet, sx, sy, sw, sh, -w / 2, s * 0.4 - h * 0.95, w, h);
       this.drawEyes(b, s);
       cx.restore();
       return;

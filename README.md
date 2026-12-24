@@ -13,7 +13,7 @@
 - 정적 사이트, 빌드 없음. `index.html` → `js/main.js`
 - `js/scene.js` 숲 그리기(그림 파일 `assets/art/*.png` 가 있으면 그걸 쓰고, 없으면 코드 그림)
 - `js/camera.js` 몸 인식(MediaPipe Pose lite, 기기 안에서만) → 까꿍·흔들기·뻗기 판정 (`RULES` 숫자로 조절)
-- `js/voice.js` 목소리: `assets/voice/<id>.mp3`(MeloTTS 한국어) 있으면 그것, 없으면 기기 음성
+- `js/voice.js` 목소리: `assets/voice/<id>.mp3`(타입캐스트 AI 음성) 있으면 그것, 없으면 기기 음성
 - 그림은 Codex 담당: `docs/CODEX.md`
 
 ## 배포

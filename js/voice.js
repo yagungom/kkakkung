@@ -1,4 +1,4 @@
-// 목소리: assets/voice/<id>.mp3 가 있으면 그 녹음(MeloTTS 한국어)을, 없으면 기기 음성(Web Speech)으로 읽어요.
+// 목소리: assets/voice/<id>.mp3 가 있으면 그 녹음(타입캐스트)을, 없으면 기기 음성(Web Speech)으로 읽어요.
 // 녹음 목록은 assets/voice/index.json { "files": ["cat-name", ...] }
 import { play } from './audio.js';
 
@@ -31,7 +31,7 @@ function speakTTS(text) {
 export async function say(id, text) {
   await ready;
   if (have.has(id)) {
-    const r = await play(`assets/voice/${id}.mp3`, { gain: 0.9, fade: 0.02 });
+    const r = await play(`assets/voice/${id}.mp3?v=2`, { gain: 0.9, fade: 0.02 }); // v: 녹음을 새로 바꾸면 숫자를 올리기 (브라우저가 옛 소리를 최대 일주일 기억하므로)
     if (r !== null) return;
   }
   return speakTTS(text);

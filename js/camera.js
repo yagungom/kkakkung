@@ -7,6 +7,7 @@
 //  쉬운 모드: 손을 머리 위로 올렸다 내리기만 해도 까꿍으로 쳐 줌
 //  wave  : 팔을 흔듦 (손이 빠르게 움직임)                        → 나뭇잎 우수수
 //  reach : 팔을 옆·앞으로 쭉 뻗음                                → 비눗방울 퐁퐁
+import { Cutout } from './cutout.js';
 
 const abs = (p) => new URL(p, document.baseURI).href;
 const CFG = {
@@ -28,13 +29,12 @@ export const RULES = {
 };
 
 export class PoseCam {
-  // on: { hide(), unhide(), peek(x), wave(x, y), reach(x, y), status(text), people(n) }
+  // on: { hide(), unhide(), peek(x), wave(x, y), reach(x, y), status(text), people(n), view(cutout) }
   constructor(video, on, { easy = true } = {}) {
     this.video = video; this.on = on; this.easy = easy;
-    this.frame = Object.assign(document.createElement('canvas'), { width: FW, height: FH });
-    this.fctx = this.frame.getContext('2d', { willReadFrequently: false });
+    this.cutout = new Cutout();   // 방을 지우고 오려 낸 사람 (작은 창에 보여 줌)
     this.state = { hideSince: 0, hidden: 0, raiseSince: 0, raised: false, last: null, lastT: 0, lostAt: 0 };
-    this.running = false;
+    this.running = false; this.busy = false; this.fid = 0;
   }
 
   async start() {
@@ -52,7 +52,7 @@ export class PoseCam {
   }
 
   stop() {
-    this.running = false;
+    this.running = false; this.busy = false;
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
     this.worker?.terminate(); this.worker = null; this.engine = null;
@@ -65,13 +65,14 @@ export class PoseCam {
     };
     if (typeof Worker === 'undefined' || typeof createImageBitmap !== 'function') return viaPage();
     return new Promise((resolve, reject) => {
-      const w = new Worker(new URL('./pose-worker.js', import.meta.url), { type: 'module' });
+      // 보통(classic) 워커: MediaPipe 가 안에서 importScripts 를 써서 module 워커에서는 안 돌아요
+      const w = new Worker(new URL('./pose-worker.js', import.meta.url));
       const fail = () => { clearTimeout(timer); w.terminate(); viaPage().then(resolve, reject); };
       const timer = setTimeout(fail, 60000);
       w.onmessage = (e) => {
         const m = e.data;
         if (m.type === 'progress') this.on.status?.('카메라 친구 준비 중… (처음 한 번만 조금 걸려요)');
-        else if (m.type === 'ready') { clearTimeout(timer); this.worker = w; w.onmessage = (ev) => { this.busy = false; this.handle(ev.data.people); }; resolve(); }
+        else if (m.type === 'ready') { clearTimeout(timer); this.worker = w; w.onmessage = (ev) => this.result(ev.data); resolve(); }
         else if (m.type === 'error') fail();
       };
       w.onerror = (ev) => { ev.preventDefault?.(); fail(); };
@@ -91,22 +92,30 @@ export class PoseCam {
   tick() {
     const v = this.video;
     if (!v.videoWidth) return;
-    if (this.busy && performance.now() - this.busySince < 1500) return;
+    if (this.busy && performance.now() - this.busySince < (this.worker ? 4000 : 1500)) return;
     const tr = FW / FH, vr = v.videoWidth / v.videoHeight;
     let sx = 0, sy = 0, sw = v.videoWidth, sh = v.videoHeight;
     if (vr > tr) { sw = sh * tr; sx = (v.videoWidth - sw) / 2; } else { sh = sw / tr; sy = (v.videoHeight - sh) / 2; }
-    const c = this.fctx;
-    c.save(); c.translate(FW, 0); c.scale(-1, 1); c.drawImage(v, sx, sy, sw, sh, 0, 0, FW, FH); c.restore();
+    const frame = this.cutout.hold(FW, FH, (c) => { c.save(); c.translate(FW, 0); c.scale(-1, 1); c.drawImage(v, sx, sy, sw, sh, 0, 0, FW, FH); c.restore(); });
     this.busy = true; this.busySince = performance.now();
+    const id = ++this.fid;
     if (this.worker) {
-      createImageBitmap(this.frame).then((bitmap) => this.worker.postMessage({ type: 'frame', bitmap }, [bitmap])).catch(() => { this.busy = false; });
+      createImageBitmap(frame).then((bitmap) => this.worker.postMessage({ type: 'frame', id, bitmap }, [bitmap])).catch(() => { this.busy = false; });
     } else if (this.engine) {
-      let people = [];
-      try { people = this.engine.detect(this.frame); } catch { /* noop */ }
+      let r = { people: [], mask: null };
+      try { r = this.engine.detect(frame); } catch { /* noop */ }
       this.busy = false;
-      this.handle(people);
+      this.show(r.mask); this.handle(r.people);
     } else this.busy = false;
   }
+
+  // 기다리다 다시 보낸 뒤 늦게 온 결과면 지금 잡아 둔 장면과 짝이 안 맞음 → 오리기에는 안 씀
+  result({ id, people, mask }) {
+    if (id === this.fid) { this.busy = false; this.show(mask); } else mask?.close();
+    this.handle(people);
+  }
+
+  show(mask) { this.cutout.apply(mask); this.on.view?.(this.cutout); }
 
   // 사람마다 동작을 보고, 한 명이라도 하면 인정
   handle(people) {

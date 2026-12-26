@@ -77,13 +77,23 @@ function hasBatchim(w) { const c = w.charCodeAt(w.length - 1) - 0xac00; return c
 let cam = null;
 let tLeaf = 0, tLeafSnd = 0, tBubble = 0;
 const camStatus = $('#cam-status');
+const camView = $('#cam-view').getContext('2d');
+// 작은 창: 방 대신 지금 계절의 숲을 깔고, 그 앞에 사람만 오려 세움
+function drawCamView(cutout) {
+  const { width: w, height: h } = camView.canvas, bg = scene.art['bg-' + scene.season];
+  camView.fillStyle = '#bfe6ff'; camView.fillRect(0, 0, w, h);
+  if (bg) { const k = Math.max(w / bg.width, h / bg.height); camView.drawImage(bg, (w - bg.width * k) / 2, (h - bg.height * k) / 2, bg.width * k, bg.height * k); }
+  cutout?.draw(camView, 0, 0, w, h);
+}
 async function startCam() {
   mode = 'cam';
   setScreen('play');
   document.body.classList.add('with-cam');
+  drawCamView(null);
   camStatus.textContent = '카메라 켜는 중…';
   cam = new PoseCam($('#cam'), {
     status: (t) => { camStatus.textContent = t; },
+    view: drawCamView,
     people: (n) => { $('#cam-wrap').classList.toggle('seen', n > 0); },
     hide: () => {
       if (scene.busy()) return;

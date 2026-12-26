@@ -55,7 +55,8 @@ body.phone .choices { flex-direction: column-reverse; }
 #cam-wrap { display: none; position: absolute; right: max(12px, 2vmin); top: max(12px, 2vmin); width: min(22vw, 30vmin); aspect-ratio: 16 / 9; border-radius: 2vmin; overflow: hidden; border: 0.6vmin solid #fff7e6; box-shadow: 0 0.6vmin 0 #8a5a35; background: #2f4d2f; pointer-events: none; }
 #cam-wrap.seen { border-color: #ffd54a; }
 body.with-cam #cam-wrap { display: block; }
-#cam { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+#cam { position: absolute; width: 1px; height: 1px; opacity: 0; } /* 방이 비치지 않게 숨기고, 사람만 오린 그림(#cam-view)을 보여 줌 */
+#cam-view { display: block; width: 100%; height: 100%; }
 #cam-status { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); margin: 0; font-size: max(18px, 3vmin); background: #fff7e6; border: 0.4vmin solid #8a5a35; border-radius: 999px; padding: 1vmin 3vmin; pointer-events: none; }
 #cam-status:empty { display: none; }
 

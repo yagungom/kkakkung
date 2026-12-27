@@ -91,6 +91,7 @@ export class Scene {
     this.leaves = [];
     this.bubbles = [];
     this.sparks = [];
+    this.playing = false; this.lift = 0.7;   // 세로 화면 가운데 덤불을 얼마나 뒤로 올릴지
     this.hiding = 0;          // 0~1: 아이가 얼굴을 가리는 중 (덤불이 살랑, 화면 살짝 어두워짐)
     this.shuffleSpots();
     this.resize();
@@ -102,9 +103,11 @@ export class Scene {
     this.W = innerWidth; this.H = innerHeight;
     this.cv.width = Math.round(this.W * dpr); this.cv.height = Math.round(this.H * dpr);
     this.cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // 덤불 크기: 화면에 셋이 나란히 들어가게
-    this.bs = Math.min(this.W * 0.125, this.H * 0.23);
+    // 가로 화면: 셋이 나란히. 세로 폰: 앞에 둘, 가운데 하나는 뒤로 올려서 더 크게 (아기 손에 누르기 쉽게)
+    this.tall = this.H > this.W * 1.2;
+    this.bs = this.tall ? Math.min(this.W * 0.17, this.H * 0.105) : Math.min(this.W * 0.125, this.H * 0.23);
     this.groundY = this.H * 0.88;
+    this.bushes.forEach((b, i) => { b.x = this.tall ? [0.25, 0.5, 0.75][i] : [0.2, 0.5, 0.8][i]; });
   }
 
   setSeason(name) { this.season = SEASONS.includes(name) ? name : seasonNow(); this.shuffleSpots(); this.leaves = []; }
@@ -119,7 +122,8 @@ export class Scene {
     this.bushes.forEach((b, i) => { b.spot = pool[i]; b.shake = 0.6; });
   }
 
-  bushPos(b) { return { x: b.x * this.W, y: this.groundY - this.bs * 0.15 }; }
+  // 세로 화면에서 가운데 덤불은 뒤쪽(위)에 있음. 첫 화면에서는 단추를 가리지 않게 조금만
+  bushPos(b) { return { x: b.x * this.W, y: this.groundY - this.bs * (0.15 + (this.tall && b === this.bushes[1] ? this.lift : 0)) }; }
   // 화면 좌표(x)에 가장 가까운 덤불
   nearestBush(x) {
     let best = this.bushes[0], d = Infinity;
@@ -173,6 +177,7 @@ export class Scene {
 
   update(dt, now) {
     this.t += dt;
+    this.lift += ((this.playing ? 2.75 : 0.7) - this.lift) * Math.min(1, dt * 5);
     // 나비·벌·새가 가끔 하늘을 날아감 (겨울엔 새만)
     if (now > this.nextCritter && this.critters.length < 2) {
       const kinds = this.season === 'winter' ? [2] : [0, 0, 1, 2];
@@ -221,8 +226,11 @@ export class Scene {
     if (bg) this.cover(bg); else this.drawCodeBg();
     for (const c of this.critters) this.drawCritter(c);
     // 숨는 곳 (동물은 그 뒤에)
-    for (const b of this.bushes) this.drawPeek(b, now);
-    for (const b of this.bushes) this.drawBush(b, now);
+    const [left, mid, right] = this.bushes;
+    for (const row of this.tall ? [[mid], [left, right]] : [this.bushes]) {
+      for (const b of row) this.drawPeek(b, now);
+      for (const b of row) this.drawBush(b, now);
+    }
     for (const b of this.bushes) this.drawLabel(b, now);
     this.drawFront(now);
     if (this.party) this.drawParty(now);

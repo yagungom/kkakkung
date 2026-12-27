@@ -46,6 +46,7 @@ let lastPeekAt = 0, lastHintAt = 0, hideSaid = 0;
 
 function setScreen(name) {
   document.body.dataset.screen = name;
+  scene.playing = name === 'play';
   for (const el of document.querySelectorAll('.screen')) el.hidden = el.id !== `scr-${name}`;
 }
 

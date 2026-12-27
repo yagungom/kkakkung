@@ -38,7 +38,9 @@ body {
 .choices { display: flex; gap: 3vmin; flex-wrap: wrap; justify-content: center; }
 .btn-big { display: flex; flex-direction: column; align-items: center; gap: 0.6vmin; font-size: max(20px, 3.6vmin); padding: 2vmin 4.5vmin 2.2vmin; border-radius: 4vmin; min-width: min(40vw, 38vmin); }
 .btn-big small { font-size: max(13px, 1.9vmin); font-weight: 700; color: #7a5a3a; }
-body.phone .choices { flex-direction: column-reverse; }
+body.phone .choices { flex-direction: row-reverse; }
+@media (orientation: portrait) { body.phone .choices { flex-direction: column-reverse; } }
+@media (max-height: 480px) { .title-box { margin-top: -6vh; } .btn-big { padding: 8px 22px 10px; } .ic { width: 28px; height: 28px; } }
 /* 버튼 그림 (CSS로 그린 아이콘) */
 .ic { width: max(36px, 6vmin); height: max(36px, 6vmin); border-radius: 50%; background: #ffd54a; position: relative; margin-bottom: 0.4vmin; }
 .ic-cam::before { content: ''; position: absolute; left: 22%; top: 32%; width: 56%; height: 40%; background: #3a2a1a; border-radius: 18%; }

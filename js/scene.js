@@ -1,5 +1,6 @@
 // 숲 화면 그리기 (모두 코드로 그림, 그림 파일 없음)
 // 하늘·해·구름·언덕·나무·덤불 셋·풀, 그리고 덤불 뒤에서 튀어나오는 아기 동물 사진, 나뭇잎·비눗방울
+import { Juice } from './juice.js';
 const TAU = Math.PI * 2;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -91,6 +92,7 @@ export class Scene {
     this.leaves = [];
     this.bubbles = [];
     this.sparks = [];
+    this.juice = new Juice({ ink: '#4a3320' }); // 까꿍 순간 손맛 (js/juice.js). 아기용이라 화면은 흔들지 않음
     this.playing = false; this.lift = 0.7;   // 세로 화면 가운데 덤불을 얼마나 뒤로 올릴지
     this.hiding = 0;          // 0~1: 아이가 얼굴을 가리는 중 (덤불이 살랑, 화면 살짝 어두워짐)
     this.shuffleSpots();
@@ -150,7 +152,9 @@ export class Scene {
     b.shake = 1;
     const p = this.bushPos(b);
     for (let i = 0; i < 14; i++) this.sparks.push({ x: p.x + rnd(-1, 1) * this.bs, y: p.y - this.bs * rnd(0.6, 1.2), vx: rnd(-1, 1) * 120, vy: rnd(-260, -80), life: 1, c: ['#fff6b0', '#ffffff', '#ffd1dc'][i % 3], cell: Math.floor(Math.random() * 6) });
-    for (let i = 0; i < 6; i++) this.addLeaf(p.x + rnd(-1, 1) * this.bs, p.y - this.bs, true);
+    this.juice.hit(p.x, p.y - this.bs * 0.9, { c: '#ffd84d', p: 0.5, r: this.bs * 0.75, pow: false, k: 0, word: '까꿍!', wc: '#ff7f50', dy: this.bs * 0.55 });
+    this.juice.wave(p.x, p.y - this.bs * 0.9, { r: this.bs * 0.8, n: 3 });
+    for (let i = 0; i < 10; i++) this.addLeaf(p.x + rnd(-1, 1) * this.bs, p.y - this.bs, true);
   }
   rustle(b, k = 0.6) { b.shake = Math.max(b.shake, k); }
 
@@ -218,6 +222,7 @@ export class Scene {
     this.bubbles = this.bubbles.filter((b) => b.life > 0);
     for (const s of this.sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.life > 1.3 ? 30 : 300) * dt; s.life -= dt * 1.3; }
     this.sparks = this.sparks.filter((s) => s.life > 0);
+    this.juice.update(dt);
   }
 
   draw(now) {
@@ -234,6 +239,7 @@ export class Scene {
     for (const b of this.bushes) this.drawLabel(b, now);
     this.drawFront(now);
     if (this.party) this.drawParty(now);
+    this.juice.fit(W, H); this.juice.draw(cx);
   }
 
   cover(im) {

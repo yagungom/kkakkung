@@ -5,6 +5,8 @@ import { ANIMALS, commonsUrl } from './animals.js';
 import * as audio from './audio.js';
 import { say, stop as stopVoice } from './voice.js';
 import * as fs from './fullscreen.js';
+import { wantsPractice, askPractice } from './coach.js';
+import { startLearn, KEY as LEARN } from './learn.js';
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#scene');
@@ -50,9 +52,21 @@ function setScreen(name) {
   for (const el of document.querySelectorAll('.screen')) el.hidden = el.id !== `scr-${name}`;
 }
 
+// ───────── 따라 하기 (처음 한 번. 카메라와 손가락은 따로) ─────────
+let learn = null, people = 0;
+const did = (what) => { if (learn) learn.did[what] = (learn.did[what] || 0) + 1; };
+function firstLesson(input) {
+  if (!wantsPractice(LEARN, input)) return false;
+  document.body.classList.add('learning');
+  learn = startLearn({ scene, peek, people: () => people }, { host: document.body, input, mute: () => audio.getVolume() === 0, onDone: endLesson });
+  return true;
+}
+function endLesson() { learn = null; document.body.classList.remove('learning'); lastPeekAt = performance.now(); }
+
 // ───────── 까꿍! ─────────
 async function peek(bush) {
   if (scene.busy()) { scene.rustle(bush, 0.4); return; }
+  did('peek');
   const a = nextAnimal();
   lastPeekAt = performance.now();
   scene.hiding = 0;
@@ -85,17 +99,18 @@ async function startCam() {
   camStatus.textContent = '카메라 켜는 중…';
   cam = new PoseCam($('#cam'), {
     status: (t) => { camStatus.textContent = t; },
-    people: (n) => { $('#cam-wrap').classList.toggle('seen', n > 0); },
+    people: (n) => { people = n; $('#cam-wrap').classList.toggle('seen', n > 0); },
     hide: () => {
       if (scene.busy()) return;
-      scene.hiding = 1; audio.sfx.hide();
+      did('hide'); scene.hiding = 1; audio.sfx.hide();
       for (const b of scene.bushes) scene.rustle(b, 0.3);
       const now = performance.now();
-      if (now - hideSaid > 6000) { hideSaid = now; say(Math.random() < 0.5 ? 'hide' : 'hide2', Math.random() < 0.5 ? '어디 있지?' : '누가 숨었을까?'); }
+      if (now - hideSaid > 6000 && !learn) { hideSaid = now; say(Math.random() < 0.5 ? 'hide' : 'hide2', Math.random() < 0.5 ? '어디 있지?' : '누가 숨었을까?'); }
     },
     unhide: () => { scene.hiding = 0; },
     peek: (x) => { scene.hiding = 0; if (!scene.busy()) peek(scene.nearestBush(x * scene.W)); },
     wave: (x, y) => {
+      did('wave');
       const now = performance.now();
       if (now - tLeaf > 90) { tLeaf = now; for (let i = 0; i < 3; i++) scene.addLeaf(x * scene.W + (Math.random() - 0.5) * 200, -20); }
       if (now - tLeafSnd > 700) { tLeafSnd = now; audio.sfx.leaves(); }
@@ -109,7 +124,7 @@ async function startCam() {
   try {
     await cam.start();
     lastPeekAt = performance.now();
-    say('start-cam', '얼굴을 손으로 가렸다가, 짠! 하고 열어 봐!');
+    if (!firstLesson('camera')) say('start-cam', '얼굴을 손으로 가렸다가, 짠! 하고 열어 봐!');
   } catch (e) {
     cam?.stop(); cam = null;
     document.body.classList.remove('with-cam');
@@ -125,7 +140,7 @@ function startTouch(fromCam = false) {
   mode = 'touch';
   setScreen('play');
   lastPeekAt = performance.now();
-  if (!fromCam) say('start-touch', '덤불을 톡 눌러 봐!');
+  if (!firstLesson('touch') && !fromCam) say('start-touch', '덤불을 톡 눌러 봐!');
 }
 let dragging = false, lastDrag = 0;
 canvas.addEventListener('pointerdown', (e) => {
@@ -134,6 +149,7 @@ canvas.addEventListener('pointerdown', (e) => {
   dragging = true;
   const b = scene.hitBush(e.clientX, e.clientY);
   if (b) { peek(b); return; }
+  did('bubble');
   if (scene.popBubbleAt(e.clientX, e.clientY)) { audio.sfx.bubble(); return; }
   for (let i = 0; i < 3; i++) scene.addBubble(e.clientX + (Math.random() - 0.5) * 40, e.clientY + (Math.random() - 0.5) * 40);
   audio.sfx.bubble();
@@ -141,7 +157,7 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   if (!dragging || mode === 'title') return;
   const now = performance.now();
-  if (now - lastDrag > 60) { lastDrag = now; scene.addLeaf(e.clientX, e.clientY - 30, true); }
+  if (now - lastDrag > 60) { lastDrag = now; did('rub'); scene.addLeaf(e.clientX, e.clientY - 30, true); }
   scene.popBubbleAt(e.clientX, e.clientY) && audio.sfx.bubble();
 });
 addEventListener('pointerup', () => { dragging = false; });
@@ -152,6 +168,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   scene.update(dt, now);
   scene.draw(now);
+  if (learn) { learn.update(dt); lastPeekAt = now; }
   // 한참 아무 일 없으면 살짝 안내 (너무 자주 말하지 않게)
   if (mode !== 'title' && !scene.busy() && now - lastPeekAt > 14000 && now - lastHintAt > 30000) {
     lastHintAt = now;
@@ -164,6 +181,7 @@ requestAnimationFrame(frame);
 
 // ───────── 버튼 ─────────
 function backToTitle() {
+  if (learn) { learn.close(); endLesson(); }
   cam?.stop(); cam = null;
   stopVoice();
   document.body.classList.remove('with-cam');
@@ -176,6 +194,7 @@ $('#btn-back').addEventListener('click', backToTitle);
 $('#btn-credits').addEventListener('click', () => setScreen('credits'));
 $('#btn-credits-close').addEventListener('click', () => setScreen('title'));
 $('#btn-settings').addEventListener('click', () => setScreen('settings'));
+$('#btn-practice').addEventListener('click', () => { askPractice(); setScreen('title'); toast('카메라나 손가락을 고르면 따라 하기부터 시작해요.'); });
 $('#btn-settings-close').addEventListener('click', () => setScreen('title'));
 
 const easyBox = $('#opt-easy');
@@ -221,4 +240,4 @@ function toast(t) {
 // 폰이면 손가락 모드를 먼저 권함 (버튼 순서만 바꿈)
 if (matchMedia('(pointer: coarse)').matches && innerWidth < 900) document.body.classList.add('phone');
 setScreen('title');
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { kkScene: scene, kkParty: () => { found = ANIMALS.slice(); celebrate(); } });
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { kkScene: scene, kkLearn: () => learn, kkParty: () => { found = ANIMALS.slice(); celebrate(); } });
